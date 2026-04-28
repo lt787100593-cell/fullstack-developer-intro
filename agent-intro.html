@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Full-Stack Workflow Agent · 三阶段全栈开发工作流</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #3B82F6;
+      --primary-dark: #2563EB;
+      --primary-light: rgba(59, 130, 246, 0.1);
+      --secondary: #8B5CF6;
+      --success: #16A34A;
+      --success-light: rgba(22, 163, 74, 0.1);
+      --warning: #D97706;
+      --warning-light: rgba(217, 119, 6, 0.1);
+      --danger: #DC2626;
+      --danger-light: rgba(220, 38, 38, 0.1);
+      --surface: #FFFFFF;
+      --text: #111827;
+      --text-secondary: #6B7280;
+      --text-tertiary: #9CA3AF;
+      --border: #E5E7EB;
+      --bg: #F9FAFB;
+      --bg-alt: #F3F4F6;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Navigation */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-logo .icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+    }
+
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--primary); }
+
+    /* Hero */
+    .hero {
+      padding: 140px 48px 80px;
+      background: linear-gradient(180deg, #FFFFFF 0%, var(--bg) 100%);
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: 52px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-bottom: 40px;
+    }
+
+    .stat-item { text-align: center; }
+    .stat-number {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+    }
+
+    .hero-actions { display: flex; gap: 16px; justify-content: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: var(--bg-alt); }
+
+    /* Section */
+    .section {
+      padding: 80px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .section-desc {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Problems */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .problem-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      transition: all 0.3s;
+    }
+
+    .problem-card:hover {
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      transform: translateY(-4px);
+    }
+
+    .problem-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+
+    .problem-icon.blue { background: var(--primary-light); color: var(--primary); }
+    .problem-icon.purple { background: rgba(139, 92, 246, 0.1); color: var(--secondary); }
+    .problem-icon.green { background: var(--success-light); color: var(--success); }
+
+    .problem-card h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .problem-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* Comparison Table */
+    .comparison-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+
+    .comparison-header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 24px 32px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 24px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .comparison-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 24px;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .comparison-row:last-child { border-bottom: none; }
+    .comparison-row:nth-child(even) { background: var(--bg); }
+
+    .comparison-row .feature {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .comparison-row .check {
+      text-align: center;
+    }
+
+    .check-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .check-icon.yes { background: var(--success-light); color: var(--success); }
+    .check-icon.no { background: var(--danger-light); color: var(--danger); }
+    .check-icon.partial { background: var(--warning-light); color: var(--warning); }
+
+    /* Workflow */
+    .workflow-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+
+    .workflow-phase {
+      display: flex;
+      gap: 32px;
+      margin-bottom: 40px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .workflow-phase:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .phase-indicator {
+      width: 80px;
+      height: 80px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .phase-indicator.blue { background: linear-gradient(135deg, #3B82F6, #2563EB); }
+    .phase-indicator.purple { background: linear-gradient(135deg, #8B5CF6, #7C3AED); }
+    .phase-indicator.green { background: linear-gradient(135deg, #16A34A, #15803D); }
+
+    .phase-content { flex: 1; }
+
+    .phase-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .phase-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      line-height: 1.7;
+    }
+
+    .phase-deliverables {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .deliverable-tag {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-alt);
+      color: var(--text-secondary);
+    }
+
+    /* Verification Checklist */
+    .verification-section {
+      margin-top: 24px;
+    }
+
+    .verification-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .verification-title i {
+      color: var(--primary);
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      background: var(--bg);
+      border-radius: 8px;
+    }
+
+    .checklist-item i {
+      color: var(--success);
+      font-size: 11px;
+    }
+
+    /* Auto-fix Section */
+    .autofix-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px;
+      margin-top: 48px;
+    }
+
+    .autofix-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .autofix-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--secondary), #A855F7);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: white;
+    }
+
+    .autofix-title {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .autofix-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .autofix-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      padding: 24px;
+      background: var(--bg);
+      border-radius: 12px;
+    }
+
+    .autofix-step {
+      text-align: center;
+      flex: 1;
+    }
+
+    .autofix-step-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin: 0 auto 12px;
+      color: var(--primary);
+    }
+
+    .autofix-step-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .autofix-arrow {
+      font-size: 20px;
+      color: var(--text-tertiary);
+      margin: 0 -20px;
+    }
+
+    .autofix-capabilities {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .capability-card {
+      display: flex;
+      gap: 16px;
+      padding: 20px;
+      background: var(--bg);
+      border-radius: 12px;
+    }
+
+    .capability-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .capability-icon.blue { background: var(--primary-light); color: var(--primary); }
+    .capability-icon.green { background: var(--success-light); color: var(--success); }
+    .capability-icon.purple { background: rgba(139, 92, 246, 0.1); color: var(--secondary); }
+    .capability-icon.orange { background: var(--warning-light); color: var(--warning); }
+
+    .capability-content h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .capability-content p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Limits */
+    .limits-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .limits-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+
+    .limits-card.can { border-left: 4px solid var(--success); }
+    .limits-card.cannot { border-left: 4px solid var(--danger); }
+
+    .limits-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .limits-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .limits-icon.green { background: var(--success-light); color: var(--success); }
+    .limits-icon.red { background: var(--danger-light); color: var(--danger); }
+
+    .limits-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .limits-title.green { color: var(--success); }
+    .limits-title.red { color: var(--danger); }
+
+    .limits-list { list-style: none; }
+
+    .limits-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .limits-list li:last-child { margin-bottom: 0; }
+    .limits-list li i { margin-top: 4px; font-size: 12px; }
+    .limits-list li i.fa-check { color: var(--success); }
+    .limits-list li i.fa-times { color: var(--danger); }
+
+    /* Example */
+    .example-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+
+    .example-header {
+      background: var(--bg-alt);
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .example-dots { display: flex; gap: 8px; }
+    .example-dots span { width: 12px; height: 12px; border-radius: 50%; }
+    .example-dots span:nth-child(1) { background: #EF4444; }
+    .example-dots span:nth-child(2) { background: #F59E0B; }
+    .example-dots span:nth-child(3) { background: #10B981; }
+
+    .example-title {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .example-content { padding: 32px; }
+
+    .chat-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .chat-message {
+      display: flex;
+      gap: 12px;
+      max-width: 85%;
+    }
+
+    .chat-message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .chat-message.ai { align-self: flex-start; }
+
+    .chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .chat-avatar.user { background: var(--primary-light); color: var(--primary); }
+    .chat-avatar.ai { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+
+    .chat-bubble {
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .chat-message.user .chat-bubble {
+      background: var(--primary);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-message.ai .chat-bubble {
+      background: var(--bg-alt);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    /* Quick Start */
+    .quickstart-container {
+      background: linear-gradient(135deg, #1E3A8A, #3B82F6);
+      border-radius: 20px;
+      padding: 48px;
+      color: white;
+      text-align: center;
+    }
+
+    .quickstart-container h2 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .quickstart-container p {
+      font-size: 16px;
+      opacity: 0.85;
+      margin-bottom: 32px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .quickstart-commands {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .command-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 20px 28px;
+      text-align: left;
+      min-width: 260px;
+    }
+
+    .command-label {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.75;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .command-text {
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Footer */
+    .footer {
+      padding: 40px 48px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .footer p {
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav { padding: 0 24px; }
+      .nav-links { display: none; }
+      .hero { padding: 120px 24px 60px; }
+      .hero h1 { font-size: 32px; }
+      .hero-stats { flex-direction: column; gap: 24px; }
+      .hero-actions { flex-direction: column; }
+      .section { padding: 60px 24px; }
+      .problem-grid,
+      .limits-container,
+      .autofix-capabilities { grid-template-columns: 1fr; }
+      .checklist-grid { grid-template-columns: 1fr; }
+      .comparison-header,
+      .comparison-row { grid-template-columns: 1fr; gap: 8px; }
+      .workflow-phase { flex-direction: column; }
+      .autofix-flow { flex-direction: column; gap: 16px; }
+      .autofix-arrow { transform: rotate(90deg); margin: 0; }
+      .quickstart-commands { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-logo">
+      <div class="icon"><i class="fas fa-bolt"></i></div>
+      Full-Stack Agent
+    </div>
+    <div class="nav-links">
+      <a href="#problems">解决痛点</a>
+      <a href="#comparison">对比优势</a>
+      <a href="#workflow">工作流程</a>
+      <a href="#autofix">自动修复</a>
+      <a href="#limits">能力边界</a>
+      <a href="#quickstart">快速开始</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">
+      <i class="fas fa-sparkles"></i>
+      AI-Powered Development Workflow
+    </div>
+    <h1>
+      三阶段全栈开发<br><span>Workflow Agent</span>
+    </h1>
+    <p>
+      从业务访谈到生产部署，一个Agent搞定全流程。<br>
+      自动验收、自动修复，确保每个阶段的交付质量。
+    </p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-number">33</div>
+        <div class="stat-label">验收检查项</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">3</div>
+        <div class="stat-label">开发阶段</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">9</div>
+        <div class="stat-label">核心能力</div>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <a href="#quickstart" class="btn btn-primary">
+        <i class="fas fa-rocket"></i>
+        快速开始
+      </a>
+      <a href="#workflow" class="btn btn-secondary">
+        <i class="fas fa-play"></i>
+        了解工作流
+      </a>
+    </div>
+  </section>
+
+  <!-- Problems -->
+  <section class="section" id="problems">
+    <div class="section-header">
+      <div class="section-label">解决痛点</div>
+      <h2 class="section-title">告别传统开发的困境</h2>
+      <p class="section-desc">
+        传统开发流程混乱、验收困难、从原型到生产环境迁移复杂。Agent帮你解决这些问题。
+      </p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="problem-icon blue">
+          <i class="fas fa-comments"></i>
+        </div>
+        <h3>需求理解偏差</h3>
+        <p>传统开发中，需求文档和最终实现常常不一致。Agent通过结构化访谈，确保需求被准确理解，减少返工。</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon purple">
+          <i class="fas fa-arrows-rotate"></i>
+        </div>
+        <h3>原型到生产的鸿沟</h3>
+        <p>原型验证通过后，重新写生产级代码耗时耗力。Agent自动将原型升级为生产级系统，节省70%开发时间。</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon green">
+          <i class="fas fa-shield-check"></i>
+        </div>
+        <h3>质量验收困难</h3>
+        <p>没有统一的验收标准，质量参差不齐。Agent内置33项验收标准，自动检查并修复问题，确保交付质量。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section class="section" id="comparison">
+    <div class="section-header">
+      <div class="section-label">对比优势</div>
+      <h2 class="section-title">为什么选择 Agent</h2>
+      <p class="section-desc">
+        与传统开发方式对比，Agent在效率、质量、成本等方面都有显著优势。
+      </p>
+    </div>
+    <div class="comparison-container">
+      <div class="comparison-header">
+        <div>功能特性</div>
+        <div style="text-align:center">传统开发</div>
+        <div style="text-align:center">Agent</div>
+      </div>
+      <div class="comparison-row">
+        <div class="feature">需求访谈与原型设计</div>
+        <div class="check"><span class="check-icon partial"><i class="fas fa-minus"></i></span></div>
+        <div class="check"><span class="check-icon yes"><i class="fas fa-check"></i></span></div>
+      </div>
+      <div class="comparison-row">
+        <div class="feature">前后端代码生成</div>
+        <div class="check"><span class="check-icon no"><i class="fas fa-times"></i></span></div>
+        <div class="check"><span class="check-icon yes"><i class="fas fa-check"></i></span></div>
+      </div>
+      <div class="comparison-row">
+        <div class="feature">自动验收检查</div>
+        <div class="check"><span class="check-icon no"><i class="fas fa-times"></i></span></div>
+        <div class="check"><span class="check-icon yes"><i class="fas fa-check"></i></span></div>
+      </div>
+      <div class="comparison-row">
+        <div class="feature">自动修复代码问题</div>
+        <div class="check"><span class="check-icon no"><i class="fas fa-times"></i></span></div>
+        <div class="check"><span class="check-icon yes"><i class="fas fa-check"></i></span></div>
+      </div>
+      <div class="comparison-row">
+        <div class="feature">原型到生产自动升级</div>
+        <div class="check"><span class="check-icon no"><i class="fas fa-times"></i></span></div>
+        <div class="check"><span class="check-icon yes"><i class="fas fa-check"></i></span></div>
+      </div>
+      <div class="comparison-row">
+        <div class="feature">生产级安全加固</div>
+        <div class="check"><span class="check-icon partial"><i class="fas fa-minus"></i></span></div>
+        <div class="check"><span class="check-icon yes"><i class="fas fa-check"></i></span></div>
+      </div>
+      <div class="comparison-row">
+        <div class="feature">部署配置生成</div>
+        <div class="check"><span class="check-icon no"><i class="fas fa-times"></i></span></div>
+        <div class="check"><span class="check-icon yes"><i class="fas fa-check"></i></span></div>
+      </div>
+      <div class="comparison-row">
+        <div class="feature">开发周期</div>
+        <div class="check"><span class="feature">2-4周</span></div>
+        <div class="check"><span class="feature" style="color:var(--success)">1-3天</span></div>
+      </div>
+      <div class="comparison-row">
+        <div class="feature">开发成本</div>
+        <div class="check"><span class="feature">2-5万元</span></div>
+        <div class="check"><span class="feature" style="color:var(--success)">降低70%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workflow -->
+  <section class="section" id="workflow">
+    <div class="section-header">
+      <div class="section-label">工作流程</div>
+      <h2 class="section-title">三阶段渐进式开发</h2>
+      <p class="section-desc">
+        每个阶段都有明确的目标、产出和验收标准，确保质量可控。
+      </p>
+    </div>
+    <div class="workflow-container">
+      <!-- Phase 1 -->
+      <div class="workflow-phase">
+        <div class="phase-indicator blue">1</div>
+        <div class="phase-content">
+          <div class="phase-title">需求访谈与原型设计</div>
+          <div class="phase-desc">
+            通过结构化访谈理解业务需求，生成可交互的前端原型，确保需求准确。
+          </div>
+          <div class="phase-deliverables">
+            <span class="deliverable-tag">功能需求清单</span>
+            <span class="deliverable-tag">用户角色定义</span>
+            <span class="deliverable-tag">页面流程图</span>
+            <span class="deliverable-tag">前端原型</span>
+          </div>
+          <div class="verification-section">
+            <div class="verification-title">
+              <i class="fas fa-clipboard-check"></i>
+              验收检查项（7项）
+            </div>
+            <div class="checklist-grid">
+              <div class="checklist-item"><i class="fas fa-check"></i> 需求完整性</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 角色定义清晰</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 功能清单完整</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 页面流程无死循环</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 原型可交互</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 技术可行性确认</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 用户确认签字</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 2 -->
+      <div class="workflow-phase">
+        <div class="phase-indicator purple">2</div>
+        <div class="phase-content">
+          <div class="phase-title">原型系统验证</div>
+          <div class="phase-desc">
+            快速搭建可运行的前后端系统，验证功能逻辑，确保业务流程正确。
+          </div>
+          <div class="phase-deliverables">
+            <span class="deliverable-tag">后端API服务</span>
+            <span class="deliverable-tag">前端React应用</span>
+            <span class="deliverable-tag">SQLite数据库</span>
+            <span class="deliverable-tag">一键启动脚本</span>
+          </div>
+          <div class="verification-section">
+            <div class="verification-title">
+              <i class="fas fa-clipboard-check"></i>
+              验收检查项（8项）
+            </div>
+            <div class="checklist-grid">
+              <div class="checklist-item"><i class="fas fa-check"></i> 功能完整性</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 核心流程通畅</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 数据正确性</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 错误处理合理</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> UI与原型一致</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 代码可读性</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 本地可运行</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 用户验证通过</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3 -->
+      <div class="workflow-phase">
+        <div class="phase-indicator green">3</div>
+        <div class="phase-content">
+          <div class="phase-title">生产系统部署</div>
+          <div class="phase-desc">
+            按照生产级标准进行安全加固、性能优化、代码保护，部署到真实环境。
+          </div>
+          <div class="phase-deliverables">
+            <span class="deliverable-tag">安全加固代码</span>
+            <span class="deliverable-tag">PostgreSQL配置</span>
+            <span class="deliverable-tag">Redis缓存</span>
+            <span class="deliverable-tag">Docker容器</span>
+            <span class="deliverable-tag">Nginx配置</span>
+            <span class="deliverable-tag">SSL证书</span>
+            <span class="deliverable-tag">监控告警</span>
+            <span class="deliverable-tag">运维文档</span>
+          </div>
+          <div class="verification-section">
+            <div class="verification-title">
+              <i class="fas fa-clipboard-check"></i>
+              验收检查项（18项）
+            </div>
+            <div class="checklist-grid">
+              <div class="checklist-item"><i class="fas fa-check"></i> JWT认证保护</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 角色权限控制</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> HTTPS强制启用</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 密码加密存储</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 环境变量验证</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 速率限制配置</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 并发支持达标</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> API响应<500ms</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> PostgreSQL连接池</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> Redis缓存配置</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 结构化日志</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 健康检查端点</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 单元测试覆盖</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 部署文档完整</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> Docker一键部署</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> Nginx反向代理</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> SSL证书有效</div>
+              <div class="checklist-item"><i class="fas fa-check"></i> 自动备份脚本</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Auto-fix -->
+  <section class="section" id="autofix">
+    <div class="section-header">
+      <div class="section-label">智能修复</div>
+      <h2 class="section-title">自动验收与修复</h2>
+      <p class="section-desc">
+        验收不通过时，Agent会自动诊断问题并尝试修复，确保交付质量。
+      </p>
+    </div>
+    <div class="autofix-container">
+      <div class="autofix-header">
+        <div class="autofix-icon">
+          <i class="fas fa-wand-magic-sparkles"></i>
+        </div>
+        <div>
+          <div class="autofix-title">智能修复引擎</div>
+          <div class="autofix-subtitle">自动诊断 → 自动修复 → 重新验收</div>
+        </div>
+      </div>
+      <div class="autofix-flow">
+        <div class="autofix-step">
+          <div class="autofix-step-icon"><i class="fas fa-search"></i></div>
+          <div class="autofix-step-label">诊断问题</div>
+        </div>
+        <div class="autofix-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="autofix-step">
+          <div class="autofix-step-icon"><i class="fas fa-code"></i></div>
+          <div class="autofix-step-label">修复代码</div>
+        </div>
+        <div class="autofix-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="autofix-step">
+          <div class="autofix-step-icon"><i class="fas fa-check-double"></i></div>
+          <div class="autofix-step-label">重新验收</div>
+        </div>
+        <div class="autofix-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="autofix-step">
+          <div class="autofix-step-icon"><i class="fas fa-flag-checkered"></i></div>
+          <div class="autofix-step-label">完成交付</div>
+        </div>
+      </div>
+      <div class="autofix-capabilities">
+        <div class="capability-card">
+          <div class="capability-icon blue"><i class="fas fa-bug"></i></div>
+          <div class="capability-content">
+            <h4>代码错误修复</h4>
+            <p>自动修复lint错误、类型错误、语法错误、导入缺失等问题</p>
+          </div>
+        </div>
+        <div class="capability-card">
+          <div class="capability-icon green"><i class="fas fa-cog"></i></div>
+          <div class="capability-content">
+            <h4>配置问题修复</h4>
+            <p>自动修复Docker配置、环境变量、端口冲突、依赖缺失等问题</p>
+          </div>
+        </div>
+        <div class="capability-card">
+          <div class="capability-icon purple"><i class="fas fa-database"></i></div>
+          <div class="capability-content">
+            <h4>数据库问题修复</h4>
+            <p>自动修复连接问题、SQL错误、迁移失败等数据库相关问题</p>
+          </div>
+        </div>
+        <div class="capability-card">
+          <div class="capability-icon orange"><i class="fas fa-shield-halved"></i></div>
+          <div class="capability-content">
+            <h4>安全问题修复</h4>
+            <p>自动修复缺少认证、CORS配置错误、敏感信息泄露等安全问题</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Limits -->
+  <section class="section" id="limits">
+    <div class="section-header">
+      <div class="section-label">能力边界</div>
+      <h2 class="section-title">明确的定位与边界</h2>
+      <p class="section-desc">
+        了解Agent能做什么和不能做什么，才能更好地使用它。
+      </p>
+    </div>
+    <div class="limits-container">
+      <div class="limits-card can">
+        <div class="limits-header">
+          <div class="limits-icon green"><i class="fas fa-check"></i></div>
+          <div class="limits-title green">Agent 能做的</div>
+        </div>
+        <ul class="limits-list">
+          <li><i class="fas fa-check"></i><span>生成完整的前后端代码（React + FastAPI）</span></li>
+          <li><i class="fas fa-check"></i><span>自动执行33项验收检查</span></li>
+          <li><i class="fas fa-check"></i><span>自动修复常见的代码问题（lint错误、类型错误等）</span></li>
+          <li><i class="fas fa-check"></i><span>从原型自动升级到生产级系统</span></li>
+          <li><i class="fas fa-check"></i><span>生成Docker、Nginx等部署配置</span></li>
+          <li><i class="fas fa-check"></i><span>应用PyArmor、前端混淆等代码保护</span></li>
+          <li><i class="fas fa-check"></i><span>生成安全加固、性能优化的生产级代码</span></li>
+          <li><i class="fas fa-check"></i><span>自动配置日志、监控、备份等运维功能</span></li>
+        </ul>
+      </div>
+      <div class="limits-card cannot">
+        <div class="limits-header">
+          <div class="limits-icon red"><i class="fas fa-times"></i></div>
+          <div class="limits-title red">Agent 不能做的</div>
+        </div>
+        <ul class="limits-list">
+          <li><i class="fas fa-times"></i><span>无法理解模糊或不完整的需求（需要结构化输入）</span></li>
+          <li><i class="fas fa-times"></i><span>无法设计复杂的业务逻辑（需要人工设计）</span></li>
+          <li><i class="fas fa-times"></i><span>无法进行UI/UX视觉设计（只能按规范生成）</span></li>
+          <li><i class="fas fa-times"></i><span>无法处理第三方系统集成（需要人工对接）</span></li>
+          <li><i class="fas fa-times"></i><span>无法保证100%的代码正确性（需要人工验收）</span></li>
+          <li><i class="fas fa-times"></i><span>无法替代最终的用户测试（需要真实用户验证）</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Example -->
+  <section class="section" id="example">
+    <div class="section-header">
+      <div class="section-label">使用示例</div>
+      <h2 class="section-title">简单的对话，强大的能力</h2>
+      <p class="section-desc">
+        只需告诉Agent你想做什么，它会自动选择合适的工作模式并执行。
+      </p>
+    </div>
+    <div class="example-container">
+      <div class="example-header">
+        <div class="example-dots"><span></span><span></span><span></span></div>
+        <div class="example-title">对话示例 - 从零开始开发</div>
+      </div>
+      <div class="example-content">
+        <div class="chat-flow">
+          <div class="chat-message user">
+            <div class="chat-avatar user"><i class="fas fa-user"></i></div>
+            <div class="chat-bubble">帮我开发一个订单管理系统</div>
+          </div>
+          <div class="chat-message ai">
+            <div class="chat-avatar ai"><i class="fas fa-robot"></i></div>
+            <div class="chat-bubble">
+              您好！我将启动三阶段全栈开发工作流。<br><br>
+              当前进入【阶段1：需求访谈与原型设计】<br><br>
+              请告诉我：<br>
+              1. 这个订单管理系统的核心业务是什么？<br>
+              2. 目标用户有哪些角色？<br>
+              3. 主要功能模块有哪些？
+            </div>
+          </div>
+          <div class="chat-message user">
+            <div class="chat-avatar user"><i class="fas fa-user"></i></div>
+            <div class="chat-bubble">核心业务是管理客户订单，角色有管理员和普通用户，功能包括订单创建、查询、统计</div>
+          </div>
+          <div class="chat-message ai">
+            <div class="chat-avatar ai"><i class="fas fa-robot"></i></div>
+            <div class="chat-bubble">
+              收到！我已经整理了需求清单：<br><br>
+              <strong>角色：</strong>管理员、普通用户<br>
+              <strong>功能：</strong>订单创建、订单查询、数据统计<br><br>
+              我将基于这些需求生成前端原型，请确认是否准确？
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section class="section" id="quickstart">
+    <div class="quickstart-container">
+      <h2>快速开始使用</h2>
+      <p>只需一句话，即可启动完整的工作流。Agent会自动识别需求并选择合适的工作模式。</p>
+      <div class="quickstart-commands">
+        <div class="command-card">
+          <div class="command-label">启动完整工作流</div>
+          <div class="command-text">"帮我开发一个XXX系统"</div>
+        </div>
+        <div class="command-card">
+          <div class="command-label">直接进入阶段2</div>
+          <div class="command-text">"进入阶段2，验证功能"</div>
+        </div>
+        <div class="command-card">
+          <div class="command-label">直接进入阶段3</div>
+          <div class="command-text">"部署到生产环境"</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Full-Stack Workflow Agent · Powered by OpenCode + Mimo</p>
+  </footer>
+</body>
+</html>
